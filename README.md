@@ -4,28 +4,23 @@
 
 *Probably wrong. Still curious.*
 
-Figuring things out. Occasionally shipping them.  
-Feel free to use whatever works for you. I guess. 🌱
+I could've just Googled it.  
+Anyway, here's a repository.
 
 ## What I’m building
 
-### 🌱 [ScholarHelm](https://github.com/trucht/scholarhelm)
+🌱 **[ScholarHelm](https://github.com/trucht/scholarhelm)** · Python  
+An AI skill that helps you find scholarships you might have missed.
 
-While looking for a master’s scholarship, I kept asking my AI assistant to dig deeper. Had it checked local sources? Could a company in my field fund my studies?
+🤖 **[AgentLedger](https://github.com/trucht/agent-ledger)** · TypeScript  
+A local simulation of how AI agents share a budget.
 
-I built ScholarHelm so other applicants could start with what they know, even if that’s just “I want to study abroad and I need funding.”
+## Tools & languages
 
-[Try it in your chat](https://github.com/trucht/scholarhelm#try-it-in-your-chat) · [Tell me what it missed](https://github.com/trucht/scholarhelm/discussions)
-
-### [AgentLedger](https://github.com/trucht/agent-ledger)
-
-What happens when two AI agents each see $10 left in the same budget and both try to spend $8?
-
-I built a local prototype to test a simple idea. Each agent reserves money before it starts work and returns what it doesn’t use. The costs are simulated, so I can trace what happened without running up a bill.
+<img src="https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/swift.svg" width="20" alt=""> Swift &nbsp; <img src="https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/typescript.svg" width="20" alt=""> TypeScript &nbsp; <img src="https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/react.svg" width="20" alt=""> React &nbsp; <img src="https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/python.svg" width="20" alt=""> Python &nbsp; <img src="https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/amazonaws.svg" width="20" alt=""> AWS &nbsp; <img src="https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/git.svg" width="20" alt=""> Git
 
 ## Bamboo garden
 
 ![Monthly GitHub contributions over the last 12 months](garden.svg)
 
 One stalk per month. The red tag marks my busiest month in the past year.
-
