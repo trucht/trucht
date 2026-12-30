@@ -27,4 +27,5 @@ I built a local prototype to test a simple idea. Each agent reserves money befor
 
 ![Monthly GitHub contributions over the last 12 months](garden.svg)
 
-One month per grove. A little red tag for 25+ contributions.
+One stalk per month. The red tag marks my busiest month in the past year.
+

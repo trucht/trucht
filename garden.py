@@ -13,51 +13,80 @@ def months(now,days):
     keys=[f'{i//12}-{i%12+1:02}' for i in range(last-11,last+1)]
     if not all(k+'-01' in days for k in keys):raise ValueError('Incomplete calendar')
     return [(month_abbr[int(k[-2:])],sum(v for d,v in days.items() if d.startswith(k))) for k in keys]
-def draw(rows,tag):
-    s=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 148" width="1440" height="444" shape-rendering="crispEdges">','<title>'+tag+' · '+', '.join(f'{m} {n}' for m,n in rows)+'</title>']
-    def box(x,y,w,h,c):s.append(f'<path fill="#{c}" d="M{x} {y}h{w}v{h}h-{w}Z"/>')
-    def label(x,y,t,size=7):s.append(f'<text x="{x}" y="{y}" font-family="monospace" font-size="{size}" font-weight="bold" fill="#354534" text-anchor="middle" shape-rendering="auto">{t}</text>')
-    for i,c in enumerate(['f6c7a9','facfaf','fdd7b8','ffdfc3','ffe6ce','fff0d8']):box(0,i*18,480,18,c)
-    for i in range(-19,20):
-        w=int(math.sqrt(380-i*i));box(370-w,38+i,w*2,1,'fff6c9')
-    for x,y in [(10,29),(190,44),(345,49),(408,20),(90,14)]:
-        for a,b,w,h in [(0,0,52,2),(9,-3,29,4),(15,-6,14,4),(44,5,16,1)]:box(x+a,y+b,w,h,'ffefd6')
-    for x,y in [(81,33),(301,24),(326,39),(169,19),(33,52),(458,43)]:
-        box(x-2,y,5,1,'fffbed');box(x,y-2,1,5,'fffbed')
-    for j,c in enumerate(['edb69e','d7ad93','b0ac81','8b996b']):
-        for x in range(0,480,3):
-            y=int(69+10*j+7*math.sin(x/29+j*2)+4*math.cos(x/13+j)+2*math.sin(x*2))
-            box(x,y,3,110-y,c)
-    box(0,109,480,39,'fff2df')
-    box(0,108,480,3,'694e39')
-    box(0,106,480,2,'b77950')
-    for x in range(0,480,4):box(x,104-x%3,4,3+x%3,['5b703e','86984c','b0ad59'][x%3])
-    def leaf(x,y,d,c):
-        for i,dy in enumerate([0,-1,-2,-2,-1,0,2]):box(x+d*i*2,y+dy,2,[1,2,3,4,3,2,1][i],c)
-    def stalk(x,h,d):
-        y=105-h
-        box(x-2,y,5,h,'294e38');box(x-1,y+1,3,h-1,'568144');box(x,y+1,1,h-1,'b8c363')
-        for i in range(y+6,102,11):
-            box(x-3,i,7,2,'354c2b');box(x-2,i,5,1,'c1c877')
-        for i in range(y+4,100,17):
-            leaf(x,i,d,'2c593b');leaf(x,i-3,-d,'436936');leaf(x,i-5,d,'70923c');d=-d
+
+LIGHT = 'faf4e6 f3b889 e3e5cf b6bf94 395c47 709464 273f36 b54139 fffdf0'.split()
+DARK = '182d31 f8e4b1 294447 47635b 8ac4a1 bbd79a f5ecd7 f37f70 ffe08e'.split()
+
+
+def draw(rows, tag):
+    peak = max(n for _, n in rows)
+    best = max(range(len(rows)), key=lambda i: (rows[i][1], i))
+    summary = ', '.join(f'{m} {n}' for m,n in rows)
+    def palette(colors):
+        return ''.join(f'.c{i}{{fill:#{c}}}' for i,c in enumerate(colors))
+
+    s = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 158" width="1500" height="395">',
+         f'<title>{tag} · {summary}</title><style>', palette(LIGHT),
+         '@media(prefers-color-scheme:dark){',palette(DARK),'}',
+         '@media(prefers-reduced-motion:no-preference){',
+         '.leaf{transform-box:fill-box;transform-origin:center;animation:sway 5s ease-in-out infinite alternate}',
+         '.spark{animation:glow 3s ease-in-out infinite alternate}}',
+         '@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}',
+         '@keyframes glow{from{opacity:.18}to{opacity:1}}',
+         '</style><g shape-rendering="crispEdges">']
+    def box(x,y,w,h,c):
+        s.append(f'<path class="c{c}" d="M{x} {y}h{w}v{h}h-{w}Z"/>')
+    def label(x,y,t,size):
+        s.append(f'<text x="{x}" y="{y}" class="c6" text-anchor="middle" font-family="monospace" font-size="{size}">{t}</text>')
+
+    box(0,0,600,158,0)
+    
+    for y in range(-16,17,2):
+        w=round(math.sqrt(273-y*y))
+        box(455-w,35+y,2*w,3,1)
+    for x in range(0,600,4):
+        y=round(79+9*math.sin(x/44)+5*math.sin(x/17)+2*math.cos(x/8))
+        box(x,y,min(5,600-x),110-y,2)
+    box(0,108,600,2,3)
+    for i,(x,y) in enumerate([(51,71),(164,89),(253,76),(390,80),(540,53)]):
+        s.append(f'<g class="spark" style="animation-delay:-{i*.7}s">')
+        box(x-2,y,5,1,8)
+        box(x,y-2,1,5,8)
+        s.append('</g>')
+
     for i,(m,n) in enumerate(rows):
-        x=31+i*38
-        if n:
-            h=min(86,round(10+12*math.log2(n+1)))
-            if n>=5:stalk(x-6,h*2//3,-1)
-            if n>=15:stalk(x+6,h//2,1)
-            stalk(x,h,1 if i%2 else -1)
-            if n>=25:
-                box(x-1,105-h+7,9,1,'633a33');box(x+6,112-h,1,5,'633a33');box(x+4,116-h,5,8,'b74b3c');box(x+5,117-h,3,5,'ff9472')
-        else:box(x-3,101,6,3,'655640');box(x-2,100,4,2,'e3b889')
-        label(x,121,m);label(x,131,n,8)
-    label(240,143,tag,6)
+        x=36+48*i
+        if not n:
+            box(x-2,105,5,3,5)
+            continue
+        top=108-round(8+79*math.sqrt(n/peak))
+        box(x-1,top,3,108-top,4)
+        box(x,top,1,108-top,5)
+        for y in range(103,top,-15):
+            box(x-2,y,5,1,4)
+        for j in range(2+int(n>=peak*.32)):
+            side=1 if (i+j)%2 else -1
+            y=top+3+j*min(12,(104-top)//3)
+            s.append(f'<g transform="translate({x} {y}) scale({side} 1)"><g class="leaf" style="animation-delay:-{(i+j)%5}s">')
+            for k in range(6):
+                box(k*2,-k,2,1,4)
+            for a,b,d,c in [(5,-3,1,4),(9,-6,-1,5),(10,-5,1,5)]:
+                for k,v in enumerate([0,0,1,2,3]):
+                    box(a+2*k,b+d*v,2,[1,2,3,2,1][k],c)
+            s.append('</g></g>')
+        if i==best:
+            box(x+5,top,1,8,7)
+            box(x+3,top+7,6,10,7)
+            box(x+5,top+9,2,2,0)
+    s.append('</g>')
+    for i,(m,n) in enumerate(rows):
+        label(36+48*i,124,m,10)
+        label(36+48*i,138,n,10)
+    label(300,152,tag,7)
     return ''.join(s)+'</svg>'
+
+
 if __name__=='__main__':
-    if '--demo' in sys.argv:
-        Path('demo.svg').write_text(draw(list(zip(month_abbr[1:],[0,1,3,9,4,0,14,22,6,1,11,32])),'SAMPLE DATA  /  MONTHLY CONTRIBUTIONS'))
-    else:
-        now=datetime.now(timezone.utc)
-        out=draw(months(now,fetch()),'GITHUB CONTRIBUTIONS  /  THROUGH '+now.strftime('%d %b %Y').upper()+' UTC')
-        Path('garden.svg').write_text(out)
+    now=datetime.now(timezone.utc)
+    Path('garden.svg').write_text(draw(months(now,fetch()),now.strftime('%d %b %Y UTC')))
+
