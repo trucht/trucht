@@ -18,6 +18,34 @@ LIGHT = 'faf4e6 f3b889 e3e5cf b6bf94 395c47 709464 273f36 b54139 fffdf0'.split()
 DARK = '182d31 f8e4b1 294447 47635b 8ac4a1 bbd79a f5ecd7 f37f70 ffe08e'.split()
 
 
+SKY_STYLE = """
+.cloud{fill:#fffef6}.shade{fill:#e4cba5}.night{display:none}
+@media(prefers-color-scheme:dark){
+.cloud{fill:#486167}.shade{fill:#678084}.day{display:none}.night{display:inline}}
+@media(prefers-reduced-motion:no-preference){
+.drift{animation:float 22s linear infinite alternate}
+.day{animation:fly 14s ease-in-out infinite alternate}
+.wings{animation:flap 1.3s ease-in-out infinite alternate}
+.meteor{animation:streak 18s linear infinite}}
+@keyframes float{to{transform:translateX(19px)}}
+@keyframes fly{to{transform:translate(-60px,-6px)}}
+@keyframes flap{to{transform:translateY(10px) scaleY(-.6)}}
+@keyframes streak{0%,85%,92%,100%{opacity:0}86%{opacity:1}92%,100%{transform:translate(-74px,32px)}}
+"""
+
+def sky(s):
+    for x,y,k in [(15,31,1),(211,18,.74),(465,38,.66)]:
+        s.append(f'<g transform="translate({x} {y}) scale({k})"><g class="drift">'
+                 '<path class="shade" opacity=".4" d="M4 1h71v3H4zm55 6h23v2H59z"/>'
+                 '<path class="cloud" d="M0 1v-2h12v-3h9v-4h6v-4h15v3h6v5h12v3h10v2Z"/>'
+                 '<path class="shade" opacity=".54" d="M27 -12h15v2H27zM21 -8h6v2h-6zM12 -4h9v2h-9z"/></g></g>')
+    s.append('<g class="day">')
+    for x,y,k in [(339,30,1),(369,20,.75)]:
+        s.append(f'<g transform="translate({x} {y}) scale({k})"><g class="wings">'
+                 '<path class="c4" d="M0 0h5v2h3v2h2V2h3V0h5v1h-4v2h-2v2h-2v2H8V5H6V3H4V1H0Z"/></g></g>')
+    s.append('</g><g class="night"><g opacity="0" class="meteor"><path class="c1" d="M366 12l23 -9 -21 11h-3v-2Z"/></g></g>')
+
+
 def draw(rows, tag):
     peak = max(n for _, n in rows)
     best = max(range(len(rows)), key=lambda i: (rows[i][1], i))
@@ -33,7 +61,7 @@ def draw(rows, tag):
          '.spark{animation:glow 3s ease-in-out infinite alternate}}',
          '@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}',
          '@keyframes glow{from{opacity:.18}to{opacity:1}}',
-         '</style><g shape-rendering="crispEdges">']
+         SKY_STYLE, '</style><g shape-rendering="crispEdges">']
     def box(x,y,w,h,c):
         s.append(f'<path class="c{c}" d="M{x} {y}h{w}v{h}h-{w}Z"/>')
     def label(x,y,t,size):
@@ -44,12 +72,13 @@ def draw(rows, tag):
     for y in range(-16,17,2):
         w=round(math.sqrt(273-y*y))
         box(455-w,35+y,2*w,3,1)
+    sky(s)
     for x in range(0,600,4):
         y=round(79+9*math.sin(x/44)+5*math.sin(x/17)+2*math.cos(x/8))
         box(x,y,min(5,600-x),110-y,2)
     box(0,108,600,2,3)
     for i,(x,y) in enumerate([(51,71),(164,89),(253,76),(390,80),(540,53)]):
-        s.append(f'<g class="spark" style="animation-delay:-{i*.7}s">')
+        s.append(f'<g class="night spark" style="animation-delay:-{i*.7}s">')
         box(x-2,y,5,1,8)
         box(x,y-2,1,5,8)
         s.append('</g>')
@@ -89,4 +118,5 @@ def draw(rows, tag):
 if __name__=='__main__':
     now=datetime.now(timezone.utc)
     Path('garden.svg').write_text(draw(months(now,fetch()),now.strftime('%d %b %Y UTC')))
+
 
